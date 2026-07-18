@@ -1,0 +1,3 @@
+display_name: TOKEN MATE Setup
+short_description: Pair, install, sync, test, and OTA-update a TOKEN MATE e-paper Codex status display.
+default_prompt: Pair and verify my TOKEN MATE display, then install local Codex quota and task-state sync if needed.
