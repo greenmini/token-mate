@@ -32,6 +32,18 @@ Setup page: http://192.168.4.1/
 
 Open the setup page, scan for nearby 2.4 GHz Wi-Fi networks, choose your network, enter its password, and save.
 
+## Connected device admin
+
+After pairing succeeds, open the device LAN address, for example:
+
+```text
+http://192.168.0.59/
+```
+
+The connected admin page shows device health, Wi-Fi RSSI, current display state, quota labels, and reset credits.
+
+It also supports uploading a sleep background. Choose any ordinary image file in the browser; the page converts it locally to a 1-bit `122x250` controller bitmap before uploading it to the ESP32. The tested hardware exposes a reliable top-left `104x212` visible area, which the built-in status layouts use as their safe region. The image is stored on the device and appears after 10 minutes of idle state. Use "Preview on screen" to test it immediately, or "Delete background" to restore the built-in sleep screen.
+
 ## Use the skill
 
 From the skill folder:

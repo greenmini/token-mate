@@ -1,0 +1,6 @@
+# Local Wi-Fi OTA password (see ai_status_epd/secrets.example.h)
+ai_status_epd/secrets.h
+
+# Arduino build output and locally packaged releases
+build/
+dist/
