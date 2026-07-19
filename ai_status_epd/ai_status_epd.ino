@@ -1,4 +1,4 @@
-// AI Status Display — e-paper firmware v0.1
+// AI Status Display — e-paper firmware v0.1.1
 //
 // Board: ESP32-C3
 // E-paper: common 2.13-inch 122x250 monochrome GDEY0213B74, displayed landscape
@@ -45,6 +45,7 @@ constexpr char kApPassword[] = "88888888";
 constexpr uint32_t kStaleAfterMs = 60UL * 1000UL;
 constexpr uint32_t kOfflineAfterMs = 5UL * 60UL * 1000UL;
 constexpr uint32_t kIdleSleepAfterMs = 10UL * 60UL * 1000UL;
+constexpr uint32_t kAccessPointFallbackAfterMs = 60UL * 1000UL;
 // Measured physical visible area. The controller still addresses 122x250,
 // but pixels outside this top-left 104x212 window are not reliably visible.
 constexpr int16_t kSafeLeft = 0;
@@ -740,7 +741,7 @@ void handleStatusGet() {
 }
 
 void handleHealth() {
-  const String payload = "{\"ok\":true,\"version\":\"0.1.0\",\"mode\":\"" +
+  const String payload = "{\"ok\":true,\"version\":\"0.1.1\",\"mode\":\"" +
                          String(apMode ? "setup" : "station") + "\",\"rssi\":" +
                          String(apMode ? 0 : WiFi.RSSI()) + "}";
   sendJson(200, payload);
@@ -956,7 +957,9 @@ void startNetwork() {
 
 void maintainNetwork() {
   static uint32_t lastReconnectAttempt = 0;
+  static uint32_t disconnectedSince = 0;
   if (WiFi.status() == WL_CONNECTED) {
+    disconnectedSince = 0;
     startMdns();
     startOta();
     if (apMode) {
@@ -966,6 +969,14 @@ void maintainNetwork() {
       ++status.revision;  // Refresh the header from SETUP to WIFI.
     }
     return;
+  }
+
+  if (disconnectedSince == 0) disconnectedSince = millis();
+  if (!apMode && millis() - disconnectedSince >= kAccessPointFallbackAfterMs) {
+    // A device can lose its saved network after it has already booted, for
+    // example when it is carried to another home. Keep retrying STA while
+    // exposing the setup portal so the user can choose a new 2.4 GHz network.
+    startAccessPoint();
   }
 
   if (millis() - lastReconnectAttempt < 20000UL) return;

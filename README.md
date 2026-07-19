@@ -32,6 +32,8 @@ Setup page: http://192.168.4.1/
 
 Open the setup page, scan for nearby 2.4 GHz Wi-Fi networks, choose your network, enter its password, and save.
 
+If a paired device is moved away from its saved Wi-Fi, it automatically reopens the `token mate` setup hotspot after one minute offline while continuing to retry the saved network.
+
 ## Connected device admin
 
 After pairing succeeds, open the device LAN address, for example:
